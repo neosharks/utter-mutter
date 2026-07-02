@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UtterMutter — on-device dictation for macOS</title>
+<meta name="description" content="UtterMutter is a tiny menu-bar app for macOS: hold a key, talk, release — your words are typed anywhere. All speech recognition runs on-device. Nothing leaves your Mac." />
+<meta property="og:title" content="UtterMutter — on-device dictation for macOS" />
+<meta property="og:description" content="Hold a key, talk, release. Fully offline speech-to-text on the Apple Neural Engine. No cloud, no account, no history." />
+<link rel="icon" href="icon.png" />
+<style>
+  :root{
+    --indigo:#6d5ef6; --blue:#3b82f6; --cyan:#34d3ff; --pink:#ff5cbf;
+    --bg:#080b16; --card:#141a2e; --ink:#eef1fb; --muted:#9aa3c0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px}
+
+  /* Hero */
+  .hero{position:relative;text-align:center;padding:96px 24px 72px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-40% 0 auto 0;height:70%;
+    background:radial-gradient(60% 60% at 50% 0%, rgba(109,94,246,.35), transparent 70%);
+    filter:blur(20px);z-index:0;
+  }
+  .hero > *{position:relative;z-index:1}
+  .logo{
+    width:112px;height:112px;border-radius:26px;margin:0 auto 22px;
+    background:linear-gradient(140deg,var(--indigo),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 20px 60px rgba(59,130,246,.35);
+  }
+  .logo svg{width:60px;height:60px}
+  h1{font-size:clamp(40px,7vw,64px);letter-spacing:-.02em;font-weight:800}
+  .tagline{font-size:clamp(17px,2.4vw,21px);color:var(--muted);margin-top:12px}
+  .badges{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .badge{font-size:13px;color:var(--muted);border:1px solid rgba(255,255,255,.12);
+    padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.03)}
+  .cta{margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:13px 22px;border-radius:12px;font-weight:600;
+    text-decoration:none;transition:transform .15s ease, box-shadow .15s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:linear-gradient(135deg,var(--indigo),var(--blue));color:#fff;
+    box-shadow:0 10px 30px rgba(59,130,246,.4)}
+  .btn-ghost{border:1px solid rgba(255,255,255,.18);color:var(--ink)}
+
+  /* Animated waveform */
+  .wave{display:flex;gap:6px;justify-content:center;align-items:center;height:60px;margin:34px 0 4px}
+  .wave span{width:6px;border-radius:6px;background:linear-gradient(var(--cyan),var(--pink));
+    animation:bounce 1.2s ease-in-out infinite}
+  @keyframes bounce{0%,100%{height:14px;opacity:.6}50%{height:52px;opacity:1}}
+
+  /* Sections */
+  section{padding:56px 0}
+  h2{font-size:28px;letter-spacing:-.01em;margin-bottom:8px;text-align:center}
+  .sub{color:var(--muted);text-align:center;margin-bottom:36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:22px}
+  .card h3{font-size:17px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:14.5px}
+  .emoji{font-size:22px;display:block;margin-bottom:10px}
+
+  .privacy{background:linear-gradient(135deg,rgba(109,94,246,.12),rgba(59,130,246,.12));
+    border:1px solid rgba(109,94,246,.25);border-radius:20px;padding:34px;text-align:center}
+  .privacy h2{margin-bottom:10px}
+  .privacy p{color:var(--muted);max-width:620px;margin:0 auto}
+
+  ol.steps{max-width:620px;margin:0 auto;padding-left:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid rgba(255,255,255,.06)}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:30px;height:30px;
+    border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--blue));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  code{background:rgba(255,255,255,.08);padding:2px 7px;border-radius:6px;font-size:13.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  pre{background:#0b0f1e;border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;padding:16px;overflow:auto;margin-top:14px}
+  pre code{background:none;padding:0}
+
+  footer{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 24px 60px;
+    border-top:1px solid rgba(255,255,255,.06);margin-top:40px}
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="logo">
+      <!-- waveform glyph -->
+      <svg viewBox="0 0 100 100" fill="#fff" aria-hidden="true">
+        <rect x="14" y="42" width="7" height="16" rx="3.5"/>
+        <rect x="28" y="30" width="7" height="40" rx="3.5"/>
+        <rect x="42" y="18" width="7" height="64" rx="3.5"/>
+        <rect x="56" y="30" width="7" height="40" rx="3.5"/>
+        <rect x="70" y="42" width="7" height="16" rx="3.5"/>
+      </svg>
+    </div>
+    <h1>UtterMutter</h1>
+    <p class="tagline">Hold a key, talk, release — your words are typed anywhere.<br/>All on-device. Nothing leaves your Mac.</p>
+
+    <div class="wave" aria-hidden="true">
+      <span style="animation-delay:0s"></span>
+      <span style="animation-delay:.1s"></span>
+      <span style="animation-delay:.2s"></span>
+      <span style="animation-delay:.3s"></span>
+      <span style="animation-delay:.2s"></span>
+      <span style="animation-delay:.1s"></span>
+      <span style="animation-delay:0s"></span>
+    </div>
+
+    <div class="badges">
+      <span class="badge">macOS 14+</span>
+      <span class="badge">Apple Silicon</span>
+      <span class="badge">100% offline</span>
+      <span class="badge">Open source · MIT</span>
+    </div>
+
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/neosharks/utter-mutter/releases/latest/download/UtterMutter.dmg">⬇ Download for macOS</a>
+      <a class="btn btn-ghost" href="https://github.com/neosharks/utter-mutter">View on GitHub</a>
+    </div>
+    <p style="margin-top:14px;color:var(--muted);font-size:13.5px">
+      Apple Silicon · macOS 14+ · free &amp; open-source ·
+      first launch: right-click → Open (one time)
+    </p>
+  </header>
+
+  <main class="wrap">
+
+    <section>
+      <h2>Dictate anywhere, privately</h2>
+      <p class="sub">A tiny menu-bar app. No account, no dashboard, no history.</p>
+      <div class="grid">
+        <div class="card"><span class="emoji">🔒</span><h3>Fully on-device</h3><p>Speech recognition runs on the Apple Neural Engine. Your audio and text never touch a network.</p></div>
+        <div class="card"><span class="emoji">⚡</span><h3>Fast</h3><p>Powered by NVIDIA Parakeet TDT — leads English accuracy benchmarks and runs ~10× faster than Whisper Turbo.</p></div>
+        <div class="card"><span class="emoji">🎙</span><h3>Push-to-talk</h3><p>Hold Right Option (or your key), speak, release. Or switch to tap-to-toggle.</p></div>
+        <div class="card"><span class="emoji">🌊</span><h3>Live waveform</h3><p>A colorful Siri-style overlay reacts to your voice, with an optional live text preview.</p></div>
+        <div class="card"><span class="emoji">✍️</span><h3>Types anywhere</h3><p>Pastes into any app — notes, browser, chat, code, terminal. Custom word fixes included.</p></div>
+        <div class="card"><span class="emoji">🎚</span><h3>Your mic, your key</h3><p>Pick any input device and any modifier key. Simple settings, sensible defaults.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="privacy">
+        <h2>Nothing leaves your Mac</h2>
+        <p>The only time UtterMutter uses the network is the one-time model download.
+        After that you can pull the plug — it still works. No analytics, no accounts,
+        no stored transcripts. There's no server to trust because there's no server.</p>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <p class="sub">Apple Silicon · macOS 14+</p>
+      <ol class="steps">
+        <li>Download <b>UtterMutter.dmg</b>, open it, drag <b>UtterMutter</b> into <b>Applications</b>.</li>
+        <li><b>First launch (once):</b> right-click UtterMutter → <b>Open</b> → <b>Open</b>. <span style="color:var(--muted)">(Or run <code>xattr -cr /Applications/UtterMutter.app</code>.)</span></li>
+        <li>Grant <b>Microphone</b> + <b>Accessibility</b> from the popover, then tap <b>Download English model</b>.</li>
+        <li>Hold <b>Right ⌥ Option</b>, talk, release. Done.</li>
+      </ol>
+      <p style="color:var(--muted);font-size:14px;margin-top:16px">
+        The right-click → Open is a one-time macOS step for free apps that aren't
+        notarized by Apple. After that it opens normally.
+      </p>
+      <p style="color:var(--muted);font-size:14px;margin-top:10px">
+        Prefer to build from source? <code>./make_signing_cert.sh &amp;&amp; ./build_app.sh --run</code>
+        (needs the Swift toolchain) — no unblock step.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    UtterMutter — on-device dictation for macOS · MIT licensed<br/>
+    Built with <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a> + NVIDIA Parakeet.
+  </footer>
+
+</body>
+</html>

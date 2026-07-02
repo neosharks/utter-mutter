@@ -1,0 +1,18 @@
+# Swift Package Manager build output
+.build/
+*.xcodeproj
+DerivedData/
+.swiftpm/
+
+# Built app bundle + DMG (produced by build_app.sh / make_dmg.sh; ship via Releases)
+*.app/
+*.dmg
+
+# Icon intermediates (AppIcon.icns is kept; the iconset is regenerated)
+Icon/AppIcon.iconset/
+
+# macOS
+.DS_Store
+
+# Local Claude Code settings (machine-specific)
+.claude/settings.local.json
