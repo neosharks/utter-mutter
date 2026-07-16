@@ -89,7 +89,12 @@ final class RecordingHUD {
         p.isOpaque = false
         p.backgroundColor = .clear
         p.ignoresMouseEvents = true
-        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        // `.canJoinAllSpaces` shows it on every Space (incl. over full-screen apps
+        // via `.fullScreenAuxiliary`). Do NOT add `.stationary`: it makes the
+        // WindowServer treat the panel like the static desktop and composite it
+        // from a snapshot on non-origin Spaces — the HUD would appear but its wave
+        // animation would be frozen there.
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         p.contentView = NSHostingView(rootView: HUDView(model: model))
         panel = p
     }
